@@ -23,6 +23,7 @@ import { MatInputModule } from '@angular/material/input';
 import { Router } from '@angular/router';
 
 import * as XLSX from 'xlsx';
+import Swal from 'sweetalert2';
 
 interface Room {
   roomNo: number;
@@ -167,6 +168,14 @@ export class Dashboard implements OnInit {
     this.dataSource.filter = Math.random().toString(); // trigger refresh
   }
 
+  trackByRoom(_: number, row: any) {
+    return row?._id || row?.bulkRefId || row?.roomId;
+  }
+
+  trackByAttendee(_: number, user: any) {
+    return user?._id || `${user?.email || ''}-${user?.phone || ''}`;
+  }
+
 
 
   exportToExcel(): void {
@@ -261,8 +270,26 @@ export class Dashboard implements OnInit {
       "createdAt": this.formatDateInto(da?.createdAt)
     }
 
-    this.api.sendVoucher(data).subscribe((res:any)=>{
-      console.log(res)
+    this.api.sendVoucher(data).subscribe({
+      next: (res: any) => {
+        console.log(res);
+        this.loadDashboard();
+        Swal.fire({
+          icon: 'success',
+          title: 'Voucher sent successfully',
+          text: res?.message || `Voucher has been sent for booking ${da?.bulkRefId || da?.roomId || ''}.`,
+          confirmButtonText: 'OK'
+        });
+      },
+      error: (err: any) => {
+        console.error('Voucher send failed', err);
+        Swal.fire({
+          icon: 'error',
+          title: 'Voucher send failed',
+          text: err?.error?.message || 'Unable to send voucher right now.',
+          confirmButtonText: 'OK'
+        });
+      }
     })
   }
 

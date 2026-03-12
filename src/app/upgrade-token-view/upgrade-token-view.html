@@ -32,7 +32,7 @@
             @if(mode()=="both"){
             <strong>{{ "Room Upgrade + Extend Date" | titlecase }}</strong>
             } @else{
-            <strong>{{ mode() | titlecase }}</strong>
+            <strong>{{ formatStay(mode()) | titlecase }}</strong>
             }
 
           </div>

@@ -212,7 +212,7 @@ export class UpgradeTokenView {
     private logger: LoggerService,
     private stateService: State,
     public sharedFiltering: SharedFiltering
-  ) {}
+  ) { }
 
   ngOnDestroy(): void {
     this.destroyPhoneInput();
@@ -647,5 +647,11 @@ export class UpgradeTokenView {
 
     const country = this.iti.getSelectedCountryData();
     return `+${country.dialCode}${this.phoneInput.nativeElement.value}`;
+  }
+
+  formatStay(text: string) {
+    return text
+      .replace(/_/g, ' ')
+      .replace(/\b\w/g, char => char.toUpperCase());
   }
 }

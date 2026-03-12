@@ -155,44 +155,49 @@ export class Extension {
       return;
     }
 
-    const normalizedExtension = {
-      ...this.extensionForm.getRawValue(),
-      checkIn: this.toUtcMidnightIso(this.extensionForm.getRawValue().checkIn),
-      checkOut: this.toUtcMidnightIso(this.extensionForm.getRawValue().checkOut)
-    };
+    if (this.extensionForm.getRawValue().passcode != 'mg6232') {
+      window.alert('passcode incorrect');
+    } else {
+      const normalizedExtension = {
+        ...this.extensionForm.getRawValue(),
+        checkIn: this.toUtcMidnightIso(this.extensionForm.getRawValue().checkIn),
+        checkOut: this.toUtcMidnightIso(this.extensionForm.getRawValue().checkOut)
+      };
 
-    const payload = {
-      booking: this.userdata,
-      extension: normalizedExtension,
-      pricing: {
-        currentStayNights: this.currentStayNights,
-        updatedStayNights: this.updatedStayNights,
-        currentTotalAmount: this.currentTotalAmount,
-        updatedTotalAmount: this.updatedTotalAmount,
-        extraPayableAmount: this.extraPayableAmount
-      }
-    };
+      const payload = {
+        booking: this.userdata,
+        extension: normalizedExtension,
+        pricing: {
+          currentStayNights: this.currentStayNights,
+          updatedStayNights: this.updatedStayNights,
+          currentTotalAmount: this.currentTotalAmount,
+          updatedTotalAmount: this.updatedTotalAmount,
+          extraPayableAmount: this.extraPayableAmount
+        }
+      };
 
-    this.isSubmitting = true;
-    this.api.submitExtension(payload).subscribe({
-      next: (res: any) => {
-        console.log('Extension payload:', JSON.stringify(res));
-        this.snackBar.open(res?.message || 'Extension details captured successfully', 'Close', {
-          duration: 3000
-        });
-        setTimeout(() => {
-          this.isSubmitting = false;
-        });
-      },
-      error: () => {
-        this.snackBar.open('Failed to submit extension details', 'Close', {
-          duration: 3000
-        });
-        setTimeout(() => {
-          this.isSubmitting = false;
-        });
-      }
-    });
+      this.isSubmitting = true;
+      this.api.submitExtension(payload).subscribe({
+        next: (res: any) => {
+          console.log('Extension payload:', JSON.stringify(res));
+          this.snackBar.open(res?.message || 'Extension details captured successfully', 'Close', {
+            duration: 3000
+          });
+          setTimeout(() => {
+            this.isSubmitting = false;
+          });
+        },
+        error: () => {
+          this.snackBar.open('Failed to submit extension details', 'Close', {
+            duration: 3000
+          });
+          setTimeout(() => {
+            this.isSubmitting = false;
+          });
+        }
+      });
+    }
+
   }
 
   formatWithMoment(value: string | null | undefined): string {
