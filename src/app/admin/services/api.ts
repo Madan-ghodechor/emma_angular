@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
-import { of } from 'rxjs';
+import { delay, of } from 'rxjs';
 
 
 @Injectable({
@@ -21,8 +21,17 @@ export class Api {
   getDashBord() {
     return this.http.get(`${environment.apiBaseUrl}admin/getDashboard`)
   }
-  getPaymentById(id:string){
+  getPaymentById(id: string) {
     return this.http.get(`${environment.apiBaseUrl}admin/getPayment/${id}`)
+  }
+
+  submitExtension(payload: any) {
+    return this.http.post(`${environment.apiBaseUrl}admin/send-remaining-payment-mail`, { "data": payload })
+  }
+
+
+  sendVoucher(payload: any) {
+    return this.http.post(`${environment.apiBaseUrl}admin/send-voucher`, payload)
   }
 
 }

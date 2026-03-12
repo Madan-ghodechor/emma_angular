@@ -37,8 +37,10 @@ export class Api {
   recordFailedPayment(data: any) {
     return this.http.post(`${environment.apiBaseUrl}record-payment/failed`, data);
   }
-
-
+  
+  recordRemainingPaymentSuccess(data: any) {
+    return this.http.post(`${environment.apiBaseUrl}record-payment/remaining`, data);
+  }
 
   /* ---------------------  Booking Log Methods  ----------------------- */
   createBookingLog(payload: any) {

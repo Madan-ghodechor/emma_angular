@@ -1,0 +1,125 @@
+.extension-page {
+  padding: 24px;
+  min-height: calc(100vh - 48px);
+  background: linear-gradient(135deg, #eef5ff 0%, #f8fbff 45%, #ffffff 100%);
+}
+
+.extension-card {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 20px;
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(32, 59, 112, 0.08);
+}
+
+.title-block {
+  margin-bottom: 16px;
+}
+
+.title-block h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: #1f2f50;
+}
+
+.title-block p {
+  margin: 6px 0 0;
+  color: #5f6d89;
+  font-size: 14px;
+}
+
+.booking-summary {
+  background: #f4f8ff;
+  border: 1px solid #dbe8ff;
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 20px;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.item {
+  display: grid;
+  gap: 3px;
+}
+
+.label {
+  color: #617194;
+  font-size: 12px;
+}
+
+.value {
+  color: #1e2d4c;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.extension-form {
+  display: grid;
+  gap: 12px;
+}
+
+.date-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.actions {
+  padding-top: 8px;
+  text-align: end;
+}
+
+.actions button {
+  min-width: 180px;
+}
+
+.price-summary {
+  margin-top: 4px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #fff8eb;
+  border: 1px solid #f3d39a;
+  display: grid;
+  gap: 10px;
+}
+
+.price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.price-label {
+  color: #6e5a2e;
+  font-size: 13px;
+}
+
+.price-value {
+  color: #3d2e0e;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.price-row.total {
+  padding-top: 10px;
+  border-top: 1px solid #e8c882;
+}
+
+@media (max-width: 768px) {
+  .extension-page {
+    padding: 12px;
+  }
+
+  .extension-card {
+    padding: 14px;
+  }
+
+  .booking-summary,
+  .date-grid {
+    grid-template-columns: 1fr;
+  }
+}

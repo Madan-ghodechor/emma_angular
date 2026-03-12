@@ -74,7 +74,7 @@
 
                     <ng-container matColumnDef="roomNo">
                         <th mat-header-cell *matHeaderCellDef> Ref. No. </th>
-                        <td mat-cell *matCellDef="let row let i = index" (click)="selectRoom(row)"
+                        <td mat-cell *matCellDef="let row let i = index"
                             [class.active-row]="selectedRoom()?._id === row._id">
                             {{ row.bulkRefId }}
                         </td>
@@ -82,23 +82,23 @@
 
                     <ng-container matColumnDef="type">
                         <th mat-header-cell *matHeaderCellDef> Room Type </th>
-                        <td mat-cell *matCellDef="let row" (click)="selectRoom(row)"> {{row?.roomType+" Occupancy" |
+                        <td mat-cell *matCellDef="let row"> {{row?.roomType+" Occupancy" |
                             titlecase }} </td>
                     </ng-container>
 
                     <ng-container matColumnDef="payment">
                         <th mat-header-cell *matHeaderCellDef> Payment </th>
-                        <td mat-cell *matCellDef="let row" (click)="selectRoom(row)">
-                            <p style="margin-bottom: 2px;"> {{ row?.payment?.paymentAmount | currency : 'INR'}} </p>
-                            <span class="status" [class.available]="row.payment">
-                                {{ row.payment ? 'Captured' : 'Failed' }}
+                        <td mat-cell *matCellDef="let row">
+                            <p style="margin-bottom: 2px;"> {{ row?.totalPaidAmount | currency : 'INR'}} </p>
+                            <span class="status" [class.available]="row.totalPaidAmount">
+                                {{ row.totalPaidAmount ? 'Captured' : 'Failed' }}
                             </span>
                         </td>
                     </ng-container>
 
                     <ng-container matColumnDef="checks">
                         <th mat-header-cell *matHeaderCellDef> Check In / Check Out </th>
-                        <td mat-cell *matCellDef="let row" (click)="selectRoom(row)">
+                        <td mat-cell *matCellDef="let row">
                             <p style="border-bottom: 1px double rgb(127, 127, 127);">CheckIn : {{ row?.checkIn |
                                 date:'dd MMM yyyy' }}</p>
                             <p>CheckOut : {{ row?.checkOut | date:'dd MMM yyyy' }}</p>
@@ -107,7 +107,7 @@
 
                     <ng-container matColumnDef="primary_guest">
                         <th mat-header-cell *matHeaderCellDef> Primary Guest </th>
-                        <td mat-cell *matCellDef="let row" (click)="selectRoom(row)">
+                        <td mat-cell *matCellDef="let row">
                             @for (user of row.attendees; track user._id) {
                             @if(user.is_primary_user){
                             <div>
@@ -124,15 +124,17 @@
 
                     <ng-container matColumnDef="createdAt">
                         <th mat-header-cell *matHeaderCellDef> Booked On </th>
-                        <td mat-cell *matCellDef="let row" (click)="selectRoom(row)">
+                        <td mat-cell *matCellDef="let row">
                             {{ row?.createdAt | date:'dd MMM yyyy, hh:mm a' }}
                         </td>
                     </ng-container>
 
                     <ng-container matColumnDef="resendVoucher">
-                        <th mat-header-cell *matHeaderCellDef> Resend Voucher </th>
-                        <td mat-cell *matCellDef="let row" (click)="selectRoom(row)">
-                            <button class="voucher-btn" (click)="sendVouchers(row)">Send&nbsp; Voucher</button>
+                        <th mat-header-cell *matHeaderCellDef> Actions </th>
+                        <td mat-cell *matCellDef="let row">
+                            <button class="voucher-btn" (click)="sendVouchers(row)">Send&nbsp; Voucher ({{row?.voucherSend}})</button>
+                            <br>
+                            <button class="voucher-btn" (click)="extensionOfRoom(row)">Extension</button>
                         </td>
                     </ng-container>
 

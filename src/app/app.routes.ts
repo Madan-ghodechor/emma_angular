@@ -8,6 +8,7 @@ import { Notfound } from './notfound/notfound';
 import { MainLayout } from './layouts/main-layout/main-layout';
 import { BlankLayout } from './layouts/blank-layout/blank-layout';
 import { ProcessValidation } from './process-validation/process-validation';
+import { UpgradeTokenView } from './upgrade-token-view/upgrade-token-view';
 
 export const routes: Routes = [
 
@@ -22,6 +23,7 @@ export const routes: Routes = [
       { path: 'payment-success/:id', component: PaymentSuccess },
       { path: 'process-validation/:id', component: ProcessValidation },
       { path: 'retry-payment', component: RetryPayment },
+      { path: 'upgrade/:token', component: UpgradeTokenView },
       { path: '', redirectTo: 'primary-pax', pathMatch: 'full' },
     ]
   },

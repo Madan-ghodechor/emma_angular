@@ -3,6 +3,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { Login } from './login/login';
 import { Dashboard } from './dashboard/dashboard';
 import { authGuard } from './auth-guard';
+import { Extension } from './extension/extension';
 
 const routes: Routes = [
   {
@@ -10,6 +11,9 @@ const routes: Routes = [
   },
   {
     path: 'dashbord', component: Dashboard, canActivate: [authGuard]
+  },
+  {
+    path: 'extension', component: Extension, canActivate: [authGuard]
   }
 ];
 

@@ -20,6 +20,7 @@ import { environment } from '../../../environments/environment';
 import { map } from 'rxjs';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { Router } from '@angular/router';
 
 import * as XLSX from 'xlsx';
 
@@ -63,6 +64,7 @@ interface Room {
 export class Dashboard implements OnInit {
 
   private api = inject(Api);
+  private router = inject(Router);
 
   displayedColumns: string[] = ['roomNo', 'type', 'primary_guest', 'checks', 'payment', 'createdAt', 'resendVoucher'];
 
@@ -153,26 +155,6 @@ export class Dashboard implements OnInit {
     this.dataSource.sort = this.sort;
   }
 
-  selectRoom(room: Room): void {
-    this.selectedRoom.set(room);
-
-    this.api.getPaymentById(room?.paymentId).pipe(
-      map((res: any) => {
-        return {
-          amount: res?.data?.paymentAmount,
-          payment_id: res?.data?.razorpay_payment_id
-        }
-      })
-    ).subscribe({
-      next: (res: any) => {
-        this.selectedRoom.update((room: any) => ({
-          ...room,
-          payment: res
-        }));
-
-      }
-    })
-  }
 
 
   filterById(event: Event) {
@@ -254,6 +236,13 @@ export class Dashboard implements OnInit {
   }
 
   sendVouchers(da: any) {
+    const confirmed = window.confirm(
+      `Send voucher for booking ${da?.bulkRefId || da?.roomId || ''}?`
+    );
+
+    if (!confirmed) {
+      return;
+    }
 
     const primaryAttendee = da?.attendees.filter((attendee: any) => attendee.is_primary_user == true)
     let data = {
@@ -264,7 +253,7 @@ export class Dashboard implements OnInit {
       "checkOut": this.formatDateInto(da?.checkOut),
       "attendees": da?.attendees,
       "bulkRefId": da?.bulkRefId,
-      "primaryAttendee":primaryAttendee[0],
+      "primaryAttendee": primaryAttendee[0],
       "payment": {
         ...da?.payment
       },
@@ -272,8 +261,23 @@ export class Dashboard implements OnInit {
       "createdAt": this.formatDateInto(da?.createdAt)
     }
 
-    
+    this.api.sendVoucher(data).subscribe((res:any)=>{
+      console.log(res)
+    })
+  }
 
+  extensionOfRoom(userdata: any) {
+    const confirmed = window.confirm(
+      `Open extension form for booking ${userdata?.bulkRefId || userdata?.roomId || ''}?`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.router.navigate(['/admin/extension'], {
+      state: { userdata }
+    });
   }
 
 

@@ -77,7 +77,7 @@
             <h3>Payment Summary</h3>
 
             <div class="amount">
-              {{ data().userData?.[0]?.payment?.paymentAmount | currency : 'INR'}}
+              {{ data().userData?.[0]?.collectedAmount | currency : 'INR'}}
             </div>
 
             <div class="status success">

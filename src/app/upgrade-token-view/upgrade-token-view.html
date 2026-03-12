@@ -1,0 +1,263 @@
+<section class="upgrade-page">
+  <div class="upgrade-shell">
+    <div class="hero">
+      <p class="eyebrow">Remaining Payment</p>
+      <h1>Upgrade and extension</h1>
+      <p class="subtitle">
+      </p>
+    </div>
+
+    <div *ngIf="error()" class="status-banner error">
+      <mat-icon>error</mat-icon>
+      <span>{{ error() }}</span>
+    </div>
+
+    <div *ngIf="paymentState() === 'success'" class="status-banner success">
+      <mat-icon>check_circle</mat-icon>
+      <span>Payment completed successfully.</span>
+    </div>
+
+    <div *ngIf="paymentState() === 'failed'" class="status-banner error">
+      <mat-icon>error</mat-icon>
+      <span>Payment could not be completed. Please retry.</span>
+    </div>
+
+    <div *ngIf="decoded() as payload" class="layout">
+      <mat-card class="card overview-card">
+        <h2>Booking summary</h2>
+        <div class="summary-grid">
+          <div class="summary-item">
+            <span>Changes</span>
+
+            @if(mode()=="both"){
+            <strong>{{ "Room Upgrade + Extend Date" | titlecase }}</strong>
+            } @else{
+            <strong>{{ mode() | titlecase }}</strong>
+            }
+
+          </div>
+          <!-- <div class="summary-item">
+            <span>Booking ID</span>
+            <strong>{{ payload.data?.bookingId || 'N/A' }}</strong>
+          </div> -->
+          <div class="summary-item">
+            <span>Bulk Ref ID</span>
+            <strong>{{ payload.data?.bulkRefId || 'N/A' }}</strong>
+          </div>
+          <div class="summary-item">
+            <span>Primary Guest</span>
+            <strong>{{ attendeeName() || 'N/A' }}</strong>
+          </div>
+
+          <div class="summary-item">
+            <span>Current Room</span>
+            <strong>{{ currentRoomType() | titlecase }}</strong>
+          </div>
+          @if (currentRoomType() != targetRoomType()) {
+          <div class="summary-item">
+            <span>Updated Room</span>
+            <strong>{{ targetRoomType() | titlecase }}</strong>
+          </div>
+          }
+
+          <div class="summary-item">
+            <span>Current Stay </span>
+            <strong>IN: {{ payload.data?.currentCheckIn | date: 'dd MMM yyyy' }}</strong>
+            <br>
+            <strong>OUT: {{ payload.data?.currentCheckOut | date: 'dd MMM yyyy' }}</strong>
+          </div>
+          @if (((payload.data?.currentCheckIn | date: 'dd MMM yyyy')!=(payload.data?.extension?.checkIn | date: 'dd MMM yyyy')) || ( (payload.data?.currentCheckOut |date: 'dd MMM yyyy') !=
+          (payload.data?.extension?.checkOut | date: 'dd MMM yyyy'))) {
+          <div class="summary-item">
+            <span>Updated Stay </span>
+            <strong>IN: {{ payload.data?.extension?.checkIn | date: 'dd MMM yyyy' }}</strong>
+            <br>
+            <strong>OUT: {{ payload.data?.extension?.checkOut | date: 'dd MMM yyyy' }}</strong>
+          </div>
+          }
+
+
+          <div class="summary-item">
+            <span>Extra Payable</span>
+            <strong>{{
+              payload.data?.pricing?.extraPayableAmount | currency: 'INR' : 'symbol' : '1.0-0'
+              }}</strong>
+          </div>
+        </div>
+      </mat-card>
+
+      <mat-card class="card guest-card" *ngIf="requiredExtraGuests() > 0">
+        <div class="section-head">
+          <div>
+            <h2>Additional guest details</h2>
+            <p>
+              {{
+              remainingGuests() === 0
+              ? 'All required guests have been added.'
+              : remainingGuests() + ' more guest details required before payment.'
+              }}
+            </p>
+          </div>
+        </div>
+
+        <div class="guest-list" *ngIf="extraGuests().length; else emptyGuestState">
+          <div class="guest-row" *ngFor="let guest of extraGuests(); let i = index">
+            <div>
+              <strong>{{ guest.firstName }} {{ guest.lastName }}</strong>
+              <p>{{ guest.email }} | {{ guest.phone }}</p>
+              <p>{{ guest.organisation }}</p>
+            </div>
+            <div class="guest-actions">
+              <button mat-stroked-button (click)="editGuest(guest, i)">Edit</button>
+              <button mat-stroked-button (click)="removeGuest(i)">Delete</button>
+            </div>
+          </div>
+        </div>
+
+        <ng-template #emptyGuestState>
+          <div class="empty-state">
+            No additional guest details added yet.
+          </div>
+        </ng-template>
+
+        <div class="inline-form-wrap" *ngIf="remainingGuests() > 0 || editingGuestIndex() !== null">
+          <h3>{{ editingGuestIndex() !== null ? 'Edit guest' : 'Add guest' }}</h3>
+          <form [formGroup]="guestForm" class="inline-form">
+            <mat-form-field appearance="outline">
+              <mat-label>First Name</mat-label>
+              <input matInput formControlName="firstName" placeholder="First Name*" />
+              <span class="error-msg"
+                *ngIf="guestForm.get('firstName')?.errors?.['required'] && guestForm.get('firstName')?.touched">
+                First Name is required.
+              </span>
+              <span class="error-msg"
+                *ngIf="guestForm.get('firstName')?.errors?.['minlength'] && guestForm.get('firstName')?.touched">
+                First Name must be at least 2 characters long.
+              </span>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Last Name</mat-label>
+              <input matInput formControlName="lastName" placeholder="Last Name*" />
+              <span class="error-msg"
+                *ngIf="guestForm.get('lastName')?.errors?.['required'] && guestForm.get('lastName')?.touched">
+                Last Name is required.
+              </span>
+              <span class="error-msg"
+                *ngIf="guestForm.get('lastName')?.errors?.['minlength'] && guestForm.get('lastName')?.touched">
+                Last Name must be at least 2 characters long.
+              </span>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Company Name</mat-label>
+              <input matInput type="text" formControlName="organisation" placeholder="Company Name*"
+                [matAutocomplete]="auto" />
+              <span class="error-msg"
+                *ngIf="guestForm.get('organisation')?.errors?.['required'] && guestForm.get('organisation')?.touched">
+                Company name is required.
+              </span>
+              <span class="error-msg"
+                *ngIf="guestForm.get('organisation')?.errors?.['minlength'] && guestForm.get('organisation')?.touched">
+                Company name must be at least 2 characters long.
+              </span>
+              <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayCompany"
+                (optionSelected)="setGst($event)">
+                <mat-option *ngFor="let company of filteredOptions | async" [value]="company">
+                  {{ company.name }}
+                </mat-option>
+              </mat-autocomplete>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>GST</mat-label>
+              <input matInput formControlName="gst" placeholder="GST" />
+              <span class="error-msg"
+                *ngIf="guestForm.get('gst')?.errors?.['pattern'] && guestForm.get('gst')?.touched">
+                Invalid GST number.
+              </span>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="phone-field">
+              <!-- <mat-label>Phone</mat-label> -->
+              <input matInput #phoneInput type="tel" formControlName="phone" placeholder="Phone*" />
+              <span class="error-msg"
+                *ngIf="guestForm.get('phone')?.errors?.['required'] && guestForm.get('phone')?.touched">
+                Phone is required.
+              </span>
+              <span class="error-msg"
+                *ngIf="guestForm.get('phone')?.errors?.['pattern'] && guestForm.get('phone')?.touched">
+                Phone must be 10 to 15 digits only.
+              </span>
+              <span class="error-msg" *ngIf="guestForm.get('phone')?.errors?.['duplicate']">
+                Phone number is already registered.
+              </span>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Email</mat-label>
+              <input matInput formControlName="email" placeholder="Email*" />
+              <span class="error-msg"
+                *ngIf="guestForm.get('email')?.errors?.['required'] && guestForm.get('email')?.touched">
+                Email is required.
+              </span>
+              <span class="error-msg"
+                *ngIf="guestForm.get('email')?.errors?.['pattern'] && guestForm.get('email')?.touched">
+                Invalid email address.
+              </span>
+              <span class="error-msg" *ngIf="guestForm.get('email')?.errors?.['duplicate']">
+                Email is already registered.
+              </span>
+            </mat-form-field>
+
+          </form>
+
+          <div class="inline-actions">
+            <button mat-stroked-button (click)="cancelGuestEdit()">Cancel</button>
+            <button mat-flat-button color="primary" (click)="saveGuest()">
+              {{ editingGuestIndex() !== null ? 'Update Guest' : 'Save Guest' }}
+            </button>
+          </div>
+        </div>
+      </mat-card>
+
+      <mat-card class="card payment-card">
+        <h2>Payment</h2>
+        <div class="payment-rows">
+          <div class="payment-row">
+            <span>Current total</span>
+            <strong>{{
+              payload.data?.pricing?.currentTotalAmount | currency: 'INR' : 'symbol' : '1.0-0'
+              }}</strong>
+          </div>
+          <div class="payment-row">
+            <span>Updated total</span>
+            <strong>{{
+              payload.data?.pricing?.updatedTotalAmount | currency: 'INR' : 'symbol' : '1.0-0'
+              }}</strong>
+          </div>
+          <div class="payment-row total">
+            <span>Amount to pay</span>
+            <strong>{{
+              payload.data?.pricing?.extraPayableAmount | currency: 'INR' : 'symbol' : '1.0-0'
+              }}</strong>
+          </div>
+        </div>
+
+        <button mat-flat-button color="primary" class="pay-button" (click)="pay()"
+          [disabled]="!canPay() || paymentState() === 'processing'">
+          {{ paymentState() === 'processing' ? 'Processing...' : 'Pay Now' }}
+        </button>
+
+        <p class="helper" *ngIf="requiredExtraGuests() > 0 && remainingGuests() > 0">
+          Add the remaining guest details to unlock payment.
+        </p>
+      </mat-card>
+
+      <!-- <mat-card class="card raw-card">
+        <h2>Decoded payload</h2>
+        <pre>{{ payload | json }}</pre>
+      </mat-card> -->
+    </div>
+  </div>
+</section>
